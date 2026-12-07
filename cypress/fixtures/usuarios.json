@@ -1,0 +1,25 @@
+{
+  "contaOrigem": {
+    "nome": "Jose Wolf Origem",
+    "email": "origem.qa@bugbank.com",
+    "senha": "Password123!"
+  },
+  "contaDestino": {
+    "nome": "Jose Wolf Destino",
+    "email": "destino.qa@bugbank.com",
+    "senha": "Password123!"
+  },
+  "contaSemSaldo": {
+    "nome": "Usuario Sem Saldo",
+    "email": "semsaldo.qa@bugbank.com",
+    "senha": "Password123!"
+  },
+  "usuarioInvalido": {
+    "email": "nao.existe@bugbank.com",
+    "senha": "SenhaInvalida999"
+  },
+  "contaInexistente": {
+    "numero": "9999",
+    "digito": "9"
+  }
+}

@@ -1,0 +1,48 @@
+import BasePage from './BasePage';
+
+class ExtratoPage extends BasePage {
+  extratoElements = {
+    saldoDisponivel: () => cy.get('#textBalanceAvailable'),
+    transacoes: () => cy.get('[class*="bank-statement__Transaction-"]'),
+  };
+
+  validarPaginaCarregada() {
+    cy.url().should('include', '/bank-statement');
+    this.extratoElements.saldoDisponivel().should('be.visible');
+  }
+
+  validarSaldoDisponivel(saldoEsperado) {
+    this.extratoElements.saldoDisponivel()
+      .invoke('text')
+      .then((texto) => {
+        expect(texto.replace(/\u00a0/g, ' ')).to.include(saldoEsperado);
+      });
+  }
+
+  validarTransacao({ indice, tipo, descricao, valor, tipoCor }) {
+    this.extratoElements.transacoes().eq(indice).should('be.visible').within(() => {
+      cy.get('#textDateTransaction').invoke('text').should('match', /^\d{2}\/\d{2}\/\d{4}$/);
+
+      if (tipo) {
+        cy.get('#textTypeTransaction').should('have.text', tipo);
+      }
+      if (descricao) {
+        cy.get('#textDescription').should('have.text', descricao);
+      }
+      if (valor) {
+        cy.get('#textTransferValue')
+          .invoke('text')
+          .then((texto) => {
+            expect(texto.replace(/\u00a0/g, ' ')).to.include(valor);
+          });
+      }
+      if (tipoCor === 'verde') {
+        cy.get('#textTransferValue').should('have.css', 'color', 'rgb(0, 128, 0)');
+      } else if (tipoCor === 'vermelho') {
+        cy.get('#textTransferValue').should('have.css', 'color', 'rgb(255, 0, 0)');
+      }
+    });
+  }
+}
+
+export default new ExtratoPage();

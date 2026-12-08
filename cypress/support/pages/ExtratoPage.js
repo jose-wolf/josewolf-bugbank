@@ -15,7 +15,7 @@ class ExtratoPage extends BasePage {
     this.extratoElements.saldoDisponivel()
       .invoke('text')
       .then((texto) => {
-        expect(texto.replace(/\u00a0/g, ' ')).to.include(saldoEsperado);
+        expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(saldoEsperado);
       });
   }
 
@@ -33,7 +33,7 @@ class ExtratoPage extends BasePage {
         cy.get('#textTransferValue')
           .invoke('text')
           .then((texto) => {
-            expect(texto.replace(/\u00a0/g, ' ')).to.include(valor);
+            expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(valor);
           });
       }
       if (tipoCor === 'verde') {

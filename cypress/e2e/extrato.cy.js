@@ -52,13 +52,21 @@ describe('Extrato Bancário - BugBank', () => {
     });
 
     extratoPage.clicarVoltar();
-    homePage.validarCarregamentoHome({ saldo: 'R$ 750,00' });
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 750,00',
+    });
   });
 
   it('deve exibir saldo atualizado e transferência recebida em verde na conta destino', () => {
     homePage.clicarSair();
     loginPage.realizarLogin(contaDestino.email, contaDestino.senha);
-    homePage.validarCarregamentoHome({ saldo: 'R$ 1.250,00' });
+    homePage.validarCarregamentoHome({
+      nome: contaDestino.nome,
+      contaCompleta: contaDestino.contaCompleta,
+      saldo: 'R$ 1.250,00',
+    });
 
     homePage.acessarExtrato();
     extratoPage.validarPaginaCarregada();

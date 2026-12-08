@@ -28,7 +28,7 @@ describe('Login e Logout - BugBank', () => {
     loginPage.visitar();
     loginPage.realizarLogin(usuarios.usuarioInvalido.email, usuarios.usuarioInvalido.senha);
 
-    loginPage.validarMensagemModal('Usuário ou senha inválido.');
+    loginPage.validarMensagemModal('Usuário ou senha inválido. Tente novamente ou verifique suas informações!');
     loginPage.fecharModal();
     loginPage.validarTelaLoginVisivel();
   });
@@ -37,7 +37,7 @@ describe('Login e Logout - BugBank', () => {
     cy.criarConta(usuarios.contaOrigem, { comSaldo: true }).then((conta) => {
       loginPage.realizarLogin(conta.email, 'SenhaErrada999!');
 
-      loginPage.validarMensagemModal('Usuário ou senha inválido.');
+      loginPage.validarMensagemModal('Usuário ou senha inválido. Tente novamente ou verifique suas informações!');
       loginPage.fecharModal();
       loginPage.validarTelaLoginVisivel();
     });
@@ -49,6 +49,8 @@ describe('Login e Logout - BugBank', () => {
     loginPage.realizarLogin('', '');
 
     loginPage.validarErroCampoObrigatorio(2);
+    loginPage.validarErroNoCampoLogin('email');
+    loginPage.validarErroNoCampoLogin('password');
     loginPage.validarTelaLoginVisivel();
   });
 
@@ -57,9 +59,12 @@ describe('Login e Logout - BugBank', () => {
 
     loginPage.realizarLogin(usuarios.contaOrigem.email, '');
     loginPage.validarErroCampoObrigatorio(1);
+    loginPage.validarErroNoCampoLogin('password');
+    loginPage.validarTelaLoginVisivel();
 
     loginPage.realizarLogin('', usuarios.contaOrigem.senha);
     loginPage.validarErroCampoObrigatorio(1);
+    loginPage.validarErroNoCampoLogin('email');
     loginPage.validarTelaLoginVisivel();
   });
 });

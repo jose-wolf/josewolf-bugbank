@@ -71,24 +71,24 @@ class CadastroPage extends BasePage {
       .should('be.visible')
       .invoke('text')
       .then((texto) => {
-        const match = texto.match(/A conta (\d+)-(\d+) foi criada com sucesso/);
-        expect(match, `Mensagem de criação inesperada: "${texto}"`).to.not.be.null;
+        const normalizado = texto.replace(/\s+/g, ' ').trim();
+        const match = normalizado.match(/^A conta (\d+)-(\d+) foi criada com sucesso$/);
+        expect(match, `Mensagem de criação inesperada: "${normalizado}"`).to.not.be.null;
         return {
           numero: match[1],
           digito: match[2],
           contaCompleta: `${match[1]}-${match[2]}`,
-          mensagem: texto.trim(),
+          mensagem: normalizado,
         };
       });
   }
 
   validarErroCampoObrigatorio(quantidadeEsperada = 1) {
-    this.cadastroElements.errosInline()
-      .filter(':visible')
-      .should('have.length', quantidadeEsperada)
-      .each(($el) => {
-        cy.wrap($el).should('have.text', 'É campo obrigatório');
-      });
+    this.validarErrosObrigatorios('.card__register', quantidadeEsperada);
+  }
+
+  validarErroNoCampoCadastro(nomeCampo) {
+    this.validarErroNoCampo('.card__register', nomeCampo);
   }
 }
 

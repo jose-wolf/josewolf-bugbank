@@ -6,10 +6,18 @@ class BasePage {
     btnExit: () => cy.get('#btnExit'),
   };
 
-  validarMensagemModal(textoEsperado) {
+  validarMensagemModal(textoEsperado, { exato = true } = {}) {
     this.elements.modalText()
       .should('be.visible')
-      .and('contain.text', textoEsperado);
+      .invoke('text')
+      .then((texto) => {
+        const normalizado = texto.replace(/\s+/g, ' ').trim();
+        if (exato) {
+          expect(normalizado).to.eq(textoEsperado);
+        } else {
+          expect(normalizado).to.include(textoEsperado);
+        }
+      });
   }
 
   fecharModal() {
@@ -23,6 +31,23 @@ class BasePage {
 
   clicarSair() {
     this.elements.btnExit().should('be.visible').click();
+  }
+
+  validarErrosObrigatorios(containerSelector, quantidadeEsperada) {
+    cy.get(`${containerSelector} p.input__warging`)
+      .filter(':visible')
+      .should('have.length', quantidadeEsperada)
+      .each(($el) => {
+        cy.wrap($el).should('have.text', 'É campo obrigatório');
+      });
+  }
+
+  validarErroNoCampo(containerSelector, nomeCampo) {
+    cy.get(`${containerSelector} input[name="${nomeCampo}"]`)
+      .parent()
+      .find('p.input__warging')
+      .should('be.visible')
+      .and('have.text', 'É campo obrigatório');
   }
 }
 

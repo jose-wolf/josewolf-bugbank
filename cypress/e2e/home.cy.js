@@ -4,28 +4,41 @@ import extratoPage from '../support/pages/ExtratoPage';
 import loginPage from '../support/pages/LoginPage';
 
 describe('Home e Navegação das Funcionalidades - BugBank', () => {
+  let conta;
+
   beforeEach(() => {
     cy.fixture('usuarios').then((usuarios) => {
-      cy.criarContaELogar(usuarios.contaOrigem, { comSaldo: true });
+      cy.criarContaELogar(usuarios.contaOrigem, { comSaldo: true }).then((contaCriada) => {
+        conta = contaCriada;
+      });
     });
   });
 
+  const validarHomeComSaldo = () => {
+    homePage.validarCarregamentoHome({
+      nome: conta.nome,
+      contaCompleta: conta.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
+  };
+
   it('deve exibir todos os menus principais na tela Home', () => {
     homePage.validarMenusVisiveis();
+    validarHomeComSaldo();
   });
 
   it('deve exibir modal "Funcionalidade em desenvolvimento" ao clicar em Pagamentos', () => {
     homePage.clicarPagamentos();
     homePage.validarMensagemModal('Funcionalidade em desenvolvimento');
     homePage.fecharModal();
-    homePage.validarCarregamentoHome();
+    validarHomeComSaldo();
   });
 
   it('deve exibir modal "Funcionalidade em desenvolvimento" ao clicar em Saque', () => {
     homePage.clicarSaque();
     homePage.validarMensagemModal('Funcionalidade em desenvolvimento');
     homePage.fecharModal();
-    homePage.validarCarregamentoHome();
+    validarHomeComSaldo();
   });
 
   it('deve acessar Transferência e retornar para a Home pelo botão Voltar', () => {
@@ -33,7 +46,7 @@ describe('Home e Navegação das Funcionalidades - BugBank', () => {
     transferenciaPage.validarPaginaCarregada();
 
     transferenciaPage.clicarVoltar();
-    homePage.validarCarregamentoHome();
+    validarHomeComSaldo();
   });
 
   it('deve acessar Extrato e retornar para a Home pelo botão Voltar', () => {
@@ -41,7 +54,7 @@ describe('Home e Navegação das Funcionalidades - BugBank', () => {
     extratoPage.validarPaginaCarregada();
 
     extratoPage.clicarVoltar();
-    homePage.validarCarregamentoHome();
+    validarHomeComSaldo();
   });
 
   it('deve encerrar a sessão pelo botão Sair a partir da Home', () => {

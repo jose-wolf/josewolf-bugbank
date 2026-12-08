@@ -15,16 +15,16 @@ class HomePage extends BasePage {
     cy.url().should('include', '/home');
     this.homeElements.textName().should('be.visible');
     if (nome) {
-      this.homeElements.textName().should('contain.text', `Olá ${nome}`);
+      this.homeElements.textName().should('have.text', `Olá ${nome},`);
     }
     if (contaCompleta) {
-      this.homeElements.textAccountNumber().should('contain.text', contaCompleta);
+      this.homeElements.textAccountNumber().should('have.text', `Conta digital: ${contaCompleta}`);
     }
     if (saldo) {
       this.homeElements.textBalance()
         .invoke('text')
         .then((texto) => {
-          expect(texto.replace(/\u00a0/g, ' ')).to.include(saldo);
+          expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(`Saldo em conta ${saldo}`);
         });
     }
   }

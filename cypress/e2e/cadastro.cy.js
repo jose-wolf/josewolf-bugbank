@@ -70,6 +70,7 @@ describe('Cadastro de Conta - BugBank', () => {
     });
 
     cadastroPage.validarErroCampoObrigatorio(1);
+    cadastroPage.validarErroNoCampoCadastro('email');
   });
 
   it('não deve permitir cadastro com campo Senha vazio', () => {
@@ -82,6 +83,7 @@ describe('Cadastro de Conta - BugBank', () => {
     });
 
     cadastroPage.validarErroCampoObrigatorio(1);
+    cadastroPage.validarErroNoCampoCadastro('password');
   });
 
   it('não deve permitir cadastro com campo Confirmação de senha vazio', () => {
@@ -94,6 +96,7 @@ describe('Cadastro de Conta - BugBank', () => {
     });
 
     cadastroPage.validarErroCampoObrigatorio(1);
+    cadastroPage.validarErroNoCampoCadastro('passwordConfirmation');
   });
 
   it('não deve permitir cadastro com senha e confirmação diferentes', () => {

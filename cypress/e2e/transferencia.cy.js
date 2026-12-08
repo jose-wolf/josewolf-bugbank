@@ -1,6 +1,7 @@
 import loginPage from '../support/pages/LoginPage';
 import homePage from '../support/pages/HomePage';
 import transferenciaPage from '../support/pages/TransferenciaPage';
+import extratoPage from '../support/pages/ExtratoPage';
 
 describe('Transferência entre Contas - BugBank', () => {
   let contaOrigem;
@@ -34,7 +35,11 @@ describe('Transferência entre Contas - BugBank', () => {
 
     // Valida botão Voltar e novo saldo na conta origem
     transferenciaPage.clicarVoltar();
-    homePage.validarCarregamentoHome({ saldo: 'R$ 800,00' });
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 800,00',
+    });
 
     // Faz logout e valida o valor creditado na conta destino
     homePage.clicarSair();
@@ -43,6 +48,7 @@ describe('Transferência entre Contas - BugBank', () => {
     loginPage.realizarLogin(contaDestino.email, contaDestino.senha);
     homePage.validarCarregamentoHome({
       nome: contaDestino.nome,
+      contaCompleta: contaDestino.contaCompleta,
       saldo: 'R$ 1.200,00',
     });
   });
@@ -59,7 +65,11 @@ describe('Transferência entre Contas - BugBank', () => {
     transferenciaPage.fecharModal();
 
     transferenciaPage.clicarVoltar();
-    homePage.validarCarregamentoHome({ saldo: 'R$ 0,00' });
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 0,00',
+    });
   });
 
   it('não deve permitir transferência com valor maior que o saldo disponível', () => {
@@ -74,7 +84,11 @@ describe('Transferência entre Contas - BugBank', () => {
     transferenciaPage.fecharModal();
 
     transferenciaPage.clicarVoltar();
-    homePage.validarCarregamentoHome({ saldo: 'R$ 1.000,00' });
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
   });
 
   it('não deve permitir transferência para conta inválida ou inexistente', () => {
@@ -87,6 +101,13 @@ describe('Transferência entre Contas - BugBank', () => {
 
     transferenciaPage.validarMensagemModal('Conta inválida ou inexistente');
     transferenciaPage.fecharModal();
+
+    transferenciaPage.clicarVoltar();
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
   });
 
   it('não deve permitir transferência com valor igual a zero', () => {
@@ -99,6 +120,13 @@ describe('Transferência entre Contas - BugBank', () => {
 
     transferenciaPage.validarMensagemModal('Valor da transferência não pode ser 0 ou negativo');
     transferenciaPage.fecharModal();
+
+    transferenciaPage.clicarVoltar();
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
   });
 
   it('não deve permitir transferência com valor negativo', () => {
@@ -111,6 +139,13 @@ describe('Transferência entre Contas - BugBank', () => {
 
     transferenciaPage.validarMensagemModal('Valor da transferência não pode ser 0 ou negativo');
     transferenciaPage.fecharModal();
+
+    transferenciaPage.clicarVoltar();
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
   });
 
   it('não deve permitir transferência para a própria conta de origem', () => {
@@ -123,6 +158,20 @@ describe('Transferência entre Contas - BugBank', () => {
 
     transferenciaPage.validarMensagemModal('Nao pode transferir pra mesmo conta');
     transferenciaPage.fecharModal();
+
+    // Bug conhecido no BugBank: neste erro específico, fechar o modal redireciona para /bank-statement
+    extratoPage.validarPaginaCarregada();
+    extratoPage.validarSaldoDisponivel('R$ 1.000,00');
+
+    extratoPage.clicarVoltar();
+    transferenciaPage.validarPaginaCarregada();
+
+    transferenciaPage.clicarVoltar();
+    homePage.validarCarregamentoHome({
+      nome: contaOrigem.nome,
+      contaCompleta: contaOrigem.contaCompleta,
+      saldo: 'R$ 1.000,00',
+    });
   });
 
   it('deve encerrar sessão pelo botão Sair diretamente da tela de Transferência', () => {

@@ -50,12 +50,11 @@ class LoginPage extends BasePage {
   }
 
   validarErroCampoObrigatorio(quantidadeEsperada) {
-    this.loginElements.errosInline()
-      .filter(':visible')
-      .should('have.length', quantidadeEsperada)
-      .each(($el) => {
-        cy.wrap($el).should('have.text', 'É campo obrigatório');
-      });
+    this.validarErrosObrigatorios('.card__login', quantidadeEsperada);
+  }
+
+  validarErroNoCampoLogin(nomeCampo) {
+    this.validarErroNoCampo('.card__login', nomeCampo);
   }
 }
 

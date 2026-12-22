@@ -24,6 +24,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Verificar tipagem TypeScript
+        run: npm run typecheck
+
       - name: Instalar binário do Cypress
         run: npx cypress install
 

@@ -1,12 +1,13 @@
 import cadastroPage from '../support/pages/CadastroPage';
 import loginPage from '../support/pages/LoginPage';
 import homePage from '../support/pages/HomePage';
+import type { MassaUsuarios } from '../support/types';
 
 describe('Cadastro de Conta - BugBank', () => {
-  let usuarios;
+  let usuarios: MassaUsuarios;
 
   beforeEach(() => {
-    cy.fixture('usuarios').then((dados) => {
+    cy.fixture<MassaUsuarios>('usuarios').then((dados) => {
       usuarios = dados;
     });
     cadastroPage.abrir();

@@ -1,4 +1,5 @@
 import BasePage from './BasePage';
+import type { DadosHomeEsperados } from '../types';
 
 class HomePage extends BasePage {
   homeElements = {
@@ -11,7 +12,7 @@ class HomePage extends BasePage {
     btnSaque: () => cy.get('#btn-SAQUE'),
   };
 
-  validarCarregamentoHome({ nome, contaCompleta, saldo } = {}) {
+  validarCarregamentoHome({ nome, contaCompleta, saldo }: DadosHomeEsperados = {}): void {
     cy.url().should('include', '/home');
     this.homeElements.textName().should('be.visible');
     if (nome) {
@@ -23,13 +24,13 @@ class HomePage extends BasePage {
     if (saldo) {
       this.homeElements.textBalance()
         .invoke('text')
-        .then((texto) => {
+        .then((texto: string) => {
           expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(`Saldo em conta ${saldo}`);
         });
     }
   }
 
-  validarMenusVisiveis() {
+  validarMenusVisiveis(): void {
     this.homeElements.btnTransferencia().should('be.visible');
     this.homeElements.btnPagamentos().should('be.visible');
     this.homeElements.btnExtrato().should('be.visible');
@@ -37,21 +38,21 @@ class HomePage extends BasePage {
     this.elements.btnExit().should('be.visible');
   }
 
-  acessarTransferencia() {
+  acessarTransferencia(): void {
     this.homeElements.btnTransferencia().click();
     cy.url().should('include', '/transfer');
   }
 
-  acessarExtrato() {
+  acessarExtrato(): void {
     this.homeElements.btnExtrato().click();
     cy.url().should('include', '/bank-statement');
   }
 
-  clicarPagamentos() {
+  clicarPagamentos(): void {
     this.homeElements.btnPagamentos().click();
   }
 
-  clicarSaque() {
+  clicarSaque(): void {
     this.homeElements.btnSaque().click();
   }
 }

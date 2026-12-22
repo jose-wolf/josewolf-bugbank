@@ -1,4 +1,5 @@
 import BasePage from './BasePage';
+import type { DadosTransferencia } from '../types';
 
 class TransferenciaPage extends BasePage {
   transferElements = {
@@ -9,12 +10,12 @@ class TransferenciaPage extends BasePage {
     btnTransferirAgora: () => cy.get('button[type="submit"]'),
   };
 
-  validarPaginaCarregada() {
+  validarPaginaCarregada(): void {
     cy.url().should('include', '/transfer');
     this.transferElements.btnTransferirAgora().should('be.visible');
   }
 
-  preencherTransferencia({ numero, digito, valor, descricao }) {
+  preencherTransferencia({ numero, digito, valor, descricao }: DadosTransferencia): void {
     this.transferElements.inputNumeroConta().clear();
     if (numero !== undefined && numero !== '') {
       this.transferElements.inputNumeroConta().type(String(numero));
@@ -36,11 +37,11 @@ class TransferenciaPage extends BasePage {
     }
   }
 
-  clicarTransferirAgora() {
+  clicarTransferirAgora(): void {
     this.transferElements.btnTransferirAgora().click();
   }
 
-  realizarTransferencia(dados) {
+  realizarTransferencia(dados: DadosTransferencia): void {
     this.preencherTransferencia(dados);
     this.clicarTransferirAgora();
   }

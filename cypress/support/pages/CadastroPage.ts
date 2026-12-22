@@ -1,5 +1,10 @@
 import BasePage from './BasePage';
 import loginPage from './LoginPage';
+import type {
+  DadosCadastro,
+  DadosContaCriada,
+  DadosFormularioCadastro,
+} from '../types';
 
 class CadastroPage extends BasePage {
   cadastroElements = {
@@ -14,13 +19,13 @@ class CadastroPage extends BasePage {
     errosInline: () => cy.get('.card__register p.input__warging'),
   };
 
-  abrir() {
+  abrir(): void {
     loginPage.visitar();
     loginPage.abrirFormularioRegistro();
     this.cadastroElements.cardRegister().should('be.visible');
   }
 
-  preencherFormulario({ email, nome, senha, confirmacaoSenha }) {
+  preencherFormulario({ email, nome, senha, confirmacaoSenha }: DadosFormularioCadastro): void {
     this.cadastroElements.inputEmail().clear({ force: true });
     if (email) {
       this.cadastroElements.inputEmail().type(email, { force: true });
@@ -42,7 +47,7 @@ class CadastroPage extends BasePage {
     }
   }
 
-  definirCriarComSaldo(comSaldo) {
+  definirCriarComSaldo(comSaldo: boolean): void {
     this.cadastroElements.toggleSaldo().then(($el) => {
       const target = $el.is('label') ? $el : $el.closest('label');
       const estaAtivo = target.hasClass('hsmFIT');
@@ -52,28 +57,31 @@ class CadastroPage extends BasePage {
     });
   }
 
-  clicarCadastrar() {
+  clicarCadastrar(): void {
     this.cadastroElements.btnCadastrar().click({ force: true });
   }
 
-  clicarVoltarAoLogin() {
+  clicarVoltarAoLogin(): void {
     this.cadastroElements.btnVoltarLogin().click({ force: true });
   }
 
-  cadastrarConta({ email, nome, senha, confirmacaoSenha = senha, comSaldo = false }) {
+  cadastrarConta({ email, nome, senha, confirmacaoSenha = senha, comSaldo = false }: DadosCadastro): void {
     this.preencherFormulario({ email, nome, senha, confirmacaoSenha });
     this.definirCriarComSaldo(comSaldo);
     this.clicarCadastrar();
   }
 
-  capturarDadosContaCriada() {
+  capturarDadosContaCriada(): Cypress.Chainable<DadosContaCriada> {
     return this.elements.modalText()
       .should('be.visible')
       .invoke('text')
-      .then((texto) => {
+      .then((texto: string) => {
         const normalizado = texto.replace(/\s+/g, ' ').trim();
         const match = normalizado.match(/^A conta (\d+)-(\d+) foi criada com sucesso$/);
         expect(match, `Mensagem de criação inesperada: "${normalizado}"`).to.not.be.null;
+        if (!match) {
+          throw new Error(`Mensagem de criação inesperada: "${normalizado}"`);
+        }
         return {
           numero: match[1],
           digito: match[2],
@@ -83,11 +91,11 @@ class CadastroPage extends BasePage {
       });
   }
 
-  validarErroCampoObrigatorio(quantidadeEsperada = 1) {
+  validarErroCampoObrigatorio(quantidadeEsperada = 1): void {
     this.validarErrosObrigatorios('.card__register', quantidadeEsperada);
   }
 
-  validarErroNoCampoCadastro(nomeCampo) {
+  validarErroNoCampoCadastro(nomeCampo: 'email' | 'name' | 'password' | 'passwordConfirmation'): void {
     this.validarErroNoCampo('.card__register', nomeCampo);
   }
 }

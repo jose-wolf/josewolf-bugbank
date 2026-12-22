@@ -1,9 +1,19 @@
 import cadastroPage from './pages/CadastroPage';
 import loginPage from './pages/LoginPage';
 import homePage from './pages/HomePage';
+import type { ContaCriada, OpcoesCriarConta, Usuario } from './types';
 
-// Cadastra uma conta na tela de Registro, fecha o modal e retorna { numero, digito, contaCompleta }
-Cypress.Commands.add('criarConta', (usuario, { comSaldo = true } = {}) => {
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      criarConta(usuario: Usuario, opcoes?: OpcoesCriarConta): Chainable<ContaCriada>;
+      criarContaELogar(usuario: Usuario, opcoes?: OpcoesCriarConta): Chainable<ContaCriada>;
+    }
+  }
+}
+
+// Cadastra uma conta na tela de Registro, fecha o modal e retorna { ...usuario, numero, digito, contaCompleta, mensagem }
+Cypress.Commands.add('criarConta', (usuario: Usuario, { comSaldo = true }: OpcoesCriarConta = {}) => {
   cadastroPage.abrir();
   cadastroPage.cadastrarConta({
     email: usuario.email,
@@ -14,12 +24,12 @@ Cypress.Commands.add('criarConta', (usuario, { comSaldo = true } = {}) => {
 
   return cadastroPage.capturarDadosContaCriada().then((dadosConta) => {
     cadastroPage.fecharModal();
-    return cy.wrap({ ...usuario, ...dadosConta });
+    return cy.wrap<ContaCriada>({ ...usuario, ...dadosConta });
   });
 });
 
 // Cria uma conta e já realiza login validando a entrada na /home
-Cypress.Commands.add('criarContaELogar', (usuario, { comSaldo = true } = {}) => {
+Cypress.Commands.add('criarContaELogar', (usuario: Usuario, { comSaldo = true }: OpcoesCriarConta = {}) => {
   return cy.criarConta(usuario, { comSaldo }).then((conta) => {
     loginPage.realizarLogin(conta.email, conta.senha);
     const saldoEsperado = comSaldo ? 'R$ 1.000,00' : 'R$ 0,00';
@@ -28,6 +38,6 @@ Cypress.Commands.add('criarContaELogar', (usuario, { comSaldo = true } = {}) => 
       contaCompleta: conta.contaCompleta,
       saldo: saldoEsperado,
     });
-    return cy.wrap(conta);
+    return cy.wrap<ContaCriada>(conta);
   });
 });

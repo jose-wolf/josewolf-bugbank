@@ -1,4 +1,5 @@
 import BasePage from './BasePage';
+import type { DadosTransacaoExtrato } from '../types';
 
 class ExtratoPage extends BasePage {
   extratoElements = {
@@ -6,20 +7,20 @@ class ExtratoPage extends BasePage {
     transacoes: () => cy.get('[class*="bank-statement__Transaction-"]'),
   };
 
-  validarPaginaCarregada() {
+  validarPaginaCarregada(): void {
     cy.url().should('include', '/bank-statement');
     this.extratoElements.saldoDisponivel().should('be.visible');
   }
 
-  validarSaldoDisponivel(saldoEsperado) {
+  validarSaldoDisponivel(saldoEsperado: string): void {
     this.extratoElements.saldoDisponivel()
       .invoke('text')
-      .then((texto) => {
+      .then((texto: string) => {
         expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(saldoEsperado);
       });
   }
 
-  validarTransacao({ indice, tipo, descricao, valor, tipoCor }) {
+  validarTransacao({ indice, tipo, descricao, valor, tipoCor }: DadosTransacaoExtrato): void {
     this.extratoElements.transacoes().eq(indice).should('be.visible').within(() => {
       cy.get('#textDateTransaction').invoke('text').should('match', /^\d{2}\/\d{2}\/\d{4}$/);
 
@@ -32,7 +33,7 @@ class ExtratoPage extends BasePage {
       if (valor) {
         cy.get('#textTransferValue')
           .invoke('text')
-          .then((texto) => {
+          .then((texto: string) => {
             expect(texto.replace(/\u00a0/g, ' ').trim()).to.eq(valor);
           });
       }

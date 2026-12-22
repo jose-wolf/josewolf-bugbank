@@ -2,14 +2,15 @@ import loginPage from '../support/pages/LoginPage';
 import homePage from '../support/pages/HomePage';
 import transferenciaPage from '../support/pages/TransferenciaPage';
 import extratoPage from '../support/pages/ExtratoPage';
+import type { ContaCriada, MassaUsuarios } from '../support/types';
 
 describe('Transferência entre Contas - BugBank', () => {
-  let contaOrigem;
-  let contaDestino;
-  let usuarios;
+  let contaOrigem: ContaCriada;
+  let contaDestino: ContaCriada;
+  let usuarios: MassaUsuarios;
 
   beforeEach(() => {
-    cy.fixture('usuarios').then((dados) => {
+    cy.fixture<MassaUsuarios>('usuarios').then((dados) => {
       usuarios = dados;
       cy.criarConta(dados.contaDestino, { comSaldo: true }).then((destino) => {
         contaDestino = destino;

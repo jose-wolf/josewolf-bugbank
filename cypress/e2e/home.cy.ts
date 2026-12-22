@@ -2,19 +2,20 @@ import homePage from '../support/pages/HomePage';
 import transferenciaPage from '../support/pages/TransferenciaPage';
 import extratoPage from '../support/pages/ExtratoPage';
 import loginPage from '../support/pages/LoginPage';
+import type { ContaCriada, MassaUsuarios } from '../support/types';
 
 describe('Home e Navegação das Funcionalidades - BugBank', () => {
-  let conta;
+  let conta: ContaCriada;
 
   beforeEach(() => {
-    cy.fixture('usuarios').then((usuarios) => {
+    cy.fixture<MassaUsuarios>('usuarios').then((usuarios) => {
       cy.criarContaELogar(usuarios.contaOrigem, { comSaldo: true }).then((contaCriada) => {
         conta = contaCriada;
       });
     });
   });
 
-  const validarHomeComSaldo = () => {
+  const validarHomeComSaldo = (): void => {
     homePage.validarCarregamentoHome({
       nome: conta.nome,
       contaCompleta: conta.contaCompleta,
